@@ -1,223 +1,172 @@
-# LLM • RAG • Автономные Агенты
+<img src="assets/course-banner.svg" width="100%" alt="LLM, RAG и автономные агенты — практический курс на Python и TypeScript">
 
-**Практический курс по созданию современных AI-приложений**
+# LLM, RAG и автономные агенты
 
-> Полный перевод на русский язык
+Практический курс на Python и TypeScript: вызвать LLM из кода, научить её отвечать по вашим документам, а затем собрать агента с инструментами, памятью и оценкой качества. Это русский перевод курса [starkyru/learn-ai](https://github.com/starkyru/learn-ai).
 
-От первого «Hello, LLM» до production-агентов с инструментами, памятью, оценкой и мониторингом.
+[Первое упражнение](#первое-упражнение) · [Маршрут](#маршрут-от-llm-к-агентам) · [Модули](#модули) · [Учебный план](CURRICULUM.md) · [Глоссарий](docs/GLOSSARY.md)
 
----
+## Статус перевода
 
-## Подход курса
+| Что                      | Состояние                                                                                                            |
+| :----------------------- | :------------------------------------------------------------------------------------------------------------------- |
+| **Уроки и документация** | Переведены на русский. Часть заголовков и терминов осталась на английском.                                           |
+| **Код**                  | Без изменений: комментарии, подсказки в заготовках и промпты на английском.                                          |
+| **Версия оригинала**     | [`6590fb2`](https://github.com/starkyru/learn-ai/tree/6590fb29060d514ace07795f2a78f21bcaf4e01a) от 2 июля 2026 года. |
+| **Ещё не перенесены**    | Модули, которые появились в оригинале позже: 07b, 16b, 20b и 21b.                                                    |
+| **Лицензия**             | [MIT](LICENSE), © 2026 starkyru — как у оригинала.                                                                   |
 
-Вы не просто читаете. Каждый модуль — это код, который вы запускаете, ломаете и дорабатываете, с тремя уровнями глубины проработки:
+## Кому подойдёт
 
-| Уровень               | Что это значит                                                                         | Где                |
-|-----------------------|----------------------------------------------------------------------------------------|--------------------|
-| 🟢 **Приложение**     | Создать работающее приложение с использованием экосистемы                              | каждый модуль      |
-| 🟡 **Сбалансированный** | Создать приложение _и_ реализовать вручную один ключевой элемент для интуитивного понимания | 01, 03, 04, 05, 07 |
-| 🔴 **Глубокий**       | Реализовать механизм с нуля (токенизатор, внимание, векторный индекс, цикл ReAct)     | 01, 04, 06         |
+- **Разработчикам**, которые пишут на Python или TypeScript и хотят встроить LLM в своё приложение.
+- **Тем, кто уже вызывает API моделей**, но хочет понять, что происходит внутри RAG и агентов.
+- **Тем, кто готовится к собеседованиям** по LLM и ML: теория разобрана в дополнительных модулях.
 
-Выбирайте уровень для каждого модуля или делайте все три варианта. Задачи 🔴 глубокого уровня необязательны, но именно в них кроется настоящее понимание.
+Опыт в машинном обучении не нужен. Платный API тоже: основной маршрут можно начать на локальной модели через Ollama.
 
----
+## Первое упражнение
 
-## Программа курса
+Понадобятся Git, [uv](https://docs.astral.sh/uv/) и [Ollama](https://ollama.com). Ollama должна быть запущена.
 
-### Основные модули
+```bash
+git clone https://github.com/Anda4ka/llm-rag-agenty.git
+cd llm-rag-agenty
+cp .env.example .env
+ollama pull llama3.2
+uv sync
+uv run python modules/00-setup/py/hello.py
+```
 
-| №  | Модуль | Что вы создадите | Основные идеи |
-|----|--------|------------------|---------------|
-| 00 | [Setup & Providers](modules/00-setup/) | "Hello LLM" для 6 провайдеров | ключи API, абстракция провайдера, OpenAI-совместимые API |
-| 01 | [LLM Fundamentals](modules/01-fundamentals/) | токенизатор BPE, косинусное сходство, игрушечный attention head, сэмплеры | токены, embeddings, attention, семплинг, что вообще такое «модель» |
-| 02 | [LLM Integration](modules/02-llm-integration/) | потоковый чат, JSON/структурированный вывод, tool calling, повторы | цикл request/response, function calling, стоимость и токены |
-| 03 | [Prompting & Patterns](modules/03-prompting/) | библиотека промптов + оценщик | few-shot, chain-of-thought, самосогласованность, оценка промптов |
-| 04 | [Embeddings & Vectors](modules/04-embeddings-vectors/) | векторный индекс в памяти с нуля, затем Chroma/Qdrant | embeddings, ANN search, разбиение на чанки, гибридный (BM25 + dense) поиск |
-| 05 | [RAG](modules/05-rag/) | полный RAG-пайплайн Q&A + оценка | chunk→embed→retrieve→rerank→generate, цитирование, верность (faithfulness) |
-| 06 | [Agents](modules/06-agents/) | агент ReAct с нуля, затем с LangGraph | инструменты, циклы планирования, память, мультиагентность |
-| 07 | [Advanced & Production](modules/07-advanced-production/) | Средство оценки (harness), трассировка, кеширование, обслуживаемая API | LLM как судья, наблюдаемость, контроль затрат, развертывание |
-
-### Продвинутые и специализированные модули
-
-| №  | Модуль | Что вы создадите | Основные идеи |
-|----|--------|------------------|---------------|
-| 08 | [Classification](modules/08-classification/) | Классификатор текста тремя способами + один с нуля на softmax/GD | LLM zero-shot против embeddings+ML против обученной головы, метрики (F1) |
-| 09 | [Computer Vision](modules/09-computer-vision/) | Классификация изображений, CLIP zero-shot, мультимодальное зрение LLM, свертка с нуля | пиксели→признаки, CNN/ViT, CLIP, vision LLMs |
-| 10 | [Image Generation](modules/10-image-generation/) | Text-to-image (размещенный Stable Diffusion), img2img/inpainting, игрушечный diffusion-сэмплер | процесс диффузии, латентное пространство, U-Net, guidance |
-| 11 | [Document Ingestion](modules/11-document-ingestion/) | Реальный pipeline ingest-а RAG (PDF/HTML, очистка, чанкование с учетом структуры, инкрементальная индексация) | фронтенд для «грязных» данных, который реально нужен RAG |
-| 12 | [Text-to-SQL](modules/12-text-to-sql/) | NL→SQL поверх реальной БД, с защитой + гибридной маршрутизацией | запросы к структурированным данным, заземление по схеме, защитные механизмы (guardrails) SQL |
-| 13 | [Fine-tuning](modules/13-fine-tuning/) | Prompt против RAG против fine-tune; размещенный SFT; LoRA с нуля; дистилляция | SFT, LoRA/QLoRA, подготовка датасета, когда применять fine-tune |
-| 14 | [Local Inference & Optimization](modules/14-local-inference-optimization/) | Квантование и бенчмарки пропускной способности, KV cache с нуля, routing/fallbacks модели | квантование, KV cache, serving-движки, нагрузочное тестирование |
-| 15 | [Reasoning & Test-time Compute](modules/15-reasoning-test-time-compute/) | Модели рассуждения против стандартных, самосоглазованность, best-of-N, самосовершенствование | расширенное мышление, трата вычислений на inference |
-| 16 | [Context Engineering](modules/16-context-engineering/) | Бюджетирование токенов, кеширование промптов, уплотнение памяти, map-reduce, пакетная API | использование контекстного окна как ограниченного бюджета |
-| 17 | [MCP & Modern Agent APIs](modules/17-mcp/) | Сервер MCP курса + агент, который его использует; Responses API | Model Context Protocol, hosted tools, remote MCP |
-| 18 | [Computer Use](modules/18-computer-use/) | Браузерный агент (vision + DOM grounded) с safety gates | computer-use models, automation, action allowlists |
-| 19 | [Audio & Speech](modules/19-audio-speech/) | STT, TTS, голосовой репетитор; VAD/denoise; realtime | Whisper, TTS, voice agents, аудиопрепроцессинг |
-| 20 | [AI Security](modules/20-ai-security/) | Атакуйте, а затем защитите собственного RAG агента; red-team harness | OWASP LLM Top 10, prompt injection, excessive agency |
-| 21 | [LLMOps & Eval](modules/21-llmops-eval/) | Версионированные eval-наборы, CI regression gate, мониторинг, цикл обратной связи | жизненный цикл eval, ворота регрессии, human review |
-| 22 | [AI Product UX](modules/22-ai-product-ux/) | Реальное мини-приложение: streaming UI, детализация цитат, обратная связь, approval flow | доверие, состояния сбоев, «показать источники», human-in-the-loop |
-| 23 | [Capstone](modules/23-capstone/) | Приложение-агент на базе RAG, end-to-end | всё вышеперечисленное, интегрировано |
-
-### Дополнительные глубокие погружения
-
-<details>
-<summary><strong>Deep dive — Продвинутые архитектуры RAG (05b)</strong></summary>
-
-Расширяет модуль 05 описанными **продвинутыми архитектурами RAG** (TS + Py): Contextual Retrieval, Corrective RAG (CRAG), Self-RAG и GraphRAG (multi-hop, с нуля) — паттерны обратной связи и графов, которые устраняют слепые зоны наивного RAG. [`docs/ADVANCED_RAG.md`](docs/ADVANCED_RAG.md) — это справочник + pick-by-failure cheat-sheet.
-
-</details>
-
-<details>
-<summary><strong>Глубокое погружение — LangGraph (06b)</strong></summary>
-
-Расширяет модуль 06 полным уроком по **LangGraph** (TS + Py): состояние и редьюсеры, условные переходы/`ToolNode`, персистентность, участие человека `interrupt()`, стриминг, подграфы, передача управления супервайзеру и «путешествие во времени» — функции продакшена, о которых спрашивают на собеседованиях. [`docs/LANGGRAPH.md`](docs/LANGGRAPH.md) — это справочник + шпаргалка.
-
-</details>
-
-<details>
-<summary><strong>Дополнения к основам — Теория ML и глубокого обучения (01b–01f)</strong></summary>
-
-Расширяют модуль 01 разбором вопросов по теории классического ML / глубокого обучения / трансформеров — чистый код на numpy + TS с нуля, провайдеры не нужны.
-
-- **01b** — регрессия, смещение и дисперсия, гребневая регрессия, кросс-валидация, ROC/AUC и k-means
-- **01c** — скалярный движок автограда + MLP, оптимизаторы (SGD/Momentum/Adam), инициализация, регуляризация и RNN с BPTT
-- **01d** — декодер в стиле GPT: многоголовое внимание с каузальной маской, синусоидальное позиционное кодирование, блоки pre-LN, KV-кэш, сравнение энкодера и декодера
-- **01e** — деревья решений (CART), случайные леса, градиентный бустинг и эмпирическое разложение смещения и дисперсии
-- **01f** — теорема Байеса, наивный Байес, MLE, проверка гипотез / критерии A/B и PCA с нуля
-
-</details>
-
-<details>
-<summary><strong>Глубокое погружение — Посттренинг и выравнивание (13b)</strong></summary>
-
-Расширяет модуль 13 темой **посттренинга и выравнивания** — ответ на вопрос «как на самом деле обучают ChatGPT?» для собеседований. Реализовано с нуля на игрушечных моделях (TS + Py, полностью офлайн): данные предпочтений + Elo/win, модель вознаграждения Брэдли–Терри, RLHF с REINFORCE (включая демо **reward hacking**), а также **DPO** с нуля с выводом формул.
-
-</details>
-
-<details>
-<summary><strong>Глубокое погружение — Фреймворки агентов (06c)</strong></summary>
-
-Расширяет модули 06/06b пятью фреймворками, которые часто встречаются на собеседованиях:
-
-- **LangChain** (LCEL `prompt | model | parser`, буферная память, retrievers/RAG)
-- **CrewAI** (role → task → sequential crew)
-- **AutoGen** (round-robin group chat)
-- **LlamaIndex** (Documents → index → query engine для RAG)
-- **Semantic Kernel** (skills/functions + планировщик)
-
-Каждый заново реализован через `llm_core`, а затем сопоставлен с API реальной библиотеки. Задачи выполняются офлайн с помощью детерминированной модели `--stub`.
-
-</details>
-
-<details>
-<summary><strong>Глубокое погружение — Инженерия памяти агента (06d)</strong></summary>
-
-Расширяет модули 06/06b темой **инженерии памяти агента** — различие между memory-augmented и memory-aware, полная таксономия (эпизодическая, семантическая, процедурная, сущностная, сводная). Жизненный цикл «чтение перед / запись после», пороги релевантности, извлечение сущностей + слияние, сжатие сводок, составной `MemoryManager` с вытеснением по TTL. Офлайн через `--stub`.
-
-</details>
-
----
-
-**Приоритет хостинга** (по умолчанию используются API, опциональный тяжелый локальный путь задокументирован): модули **09, 10** (vision/diffusion), **13** (fine-tuning), **19** (аудио). Никаких загрузок в несколько гигабайт, если вы сами не выберете этот вариант.
-
-**Путаетесь в аббревиатурах?** Каждое сокращение, используемое в курсе (BM25, RAG, HNSW, KV cache, LoRA, …), расшифровывается при первом упоминании в каждом уроке и собрано в [`docs/GLOSSARY.md`](docs/GLOSSARY.md).
-
-**Прикладные проекты** (в [`projects/`](projects/)):
-
-- [`projects/news-agent`](projects/news-agent/) — Telegram-бот, которым управляет агент, чтобы собирать новости по выбранной вами теме и публиковать ежедневный дайджест. Соберите его после модуля 06. (`uv run python -m news_agent --dry-run`, чтобы попробовать без настройки Telegram.)
-- [`projects/tutor`](projects/tutor/) — ваш учебный напарник: **режим «Вопрос-ответ»** для вопросов о проекте и порядке действий, а также **режим экзамена**, который проводит тестирование по модулю и ставит оценку. Бесплатно работает на Ollama. Также есть слэш-команды Claude Code `/tutor` и `/exam` — см. [`docs/TUTOR_AND_EXAM.md`](docs/TUTOR_AND_EXAM.md).
-
-Прочитайте [`CURRICULUM.md`](CURRICULUM.md), чтобы узнать подробный план по неделям, предварительные условия и чеклисты «вы закончили, когда…».
-
----
-
-## Структура репозитория
+Скрипт отправит модели один вопрос и покажет провайдера, модель, ответ и расход токенов:
 
 ```text
-learn-ai/
-├── packages/
-│   ├── ts/llm-core/        # provider-agnostic LLM client (TypeScript)
-│   └── py/llm_core/        # the same, in Python
-├── modules/
-│   ├── 00-setup/ … 23-capstone/   # 24 модуля
-│   │   ├── README.md       # урок + задачи + чеклист «done when»
-│   │   ├── ts/             # упражнения на TypeScript
-│   │   └── py/             # упражнения на Python
-├── projects/
-│   ├── news-agent/         # Telegram daily-news агент
-│   └── tutor/              # Q&A + экзамен
-├── docs/                   # TOOLING.md, TUTOR_AND_EXAM.md, ADVANCED_RAG.md, LANGGRAPH.md
-├── data/                   # примеры корпусов для RAG
-├── scripts/                # вспомогательные скрипты
-└── .claude/commands/       # слэш-команды /tutor и /exam
+Provider : ollama
+Model    : llama3.2
+Prompt   : Explain what a large language model is, in 2 sentences.
+
+A large language model is a type of artificial intelligence (AI) designed to…
+
+Tokens   : input=39  output=78
 ```
 
-Два пакета `llm-core` — основа курса: вы пишете код упражнений для одного небольшого интерфейса и переключаетесь между OpenAI ↔ Claude ↔ Ollama ↔ LM Studio ↔ NVIDIA ↔ Gemini, просто меняя одну переменную окружения. Понимание того, _почему_ такая абстракция возможна (и где она даёт течь), — это содержание модулей 00–02.
+<details>
+<summary><strong>То же самое на TypeScript</strong></summary>
 
----
-
-## Настройка (выполните один раз)
-
-### 1. Клонирование и секреты
-
-```bash
-cp .env.example .env
-# edit .env — вам нужны только ключи тех провайдеров, которые будете использовать
-# Бесплатный путь: установите Ollama и оставьте LLM_PROVIDER=ollama
-```
-
-### 2. Выберите бесплатный или платный путь
-
-| Вариант                              | Стоимость                  | Настройка                                                                                                                              |
-|--------------------------------------|----------------------------|----------------------------------------------------------------------------------------------------------------------------------------|
-| **Ollama** (рекомендуется для начала) | бесплатно                  | [Install Ollama](https://ollama.com), затем `ollama pull llama3.2 && ollama pull nomic-embed-text`                                  |
-| **LM Studio**                        | бесплатно                  | [Install LM Studio](https://lmstudio.ai), загрузите модель, Start Server (порт 1234) → `LLM_PROVIDER=lmstudio` + `LMSTUDIO_CHAT_MODEL` |
-| **NVIDIA NIM**                       | бесплатный тариф           | ключ на [build.nvidia.com](https://build.nvidia.com) → `NVIDIA_API_KEY` в `.env`                                                     |
-| **Google Gemini**                    | бесплатный тариф           | ключ на [aistudio.google.com/apikey](https://aistudio.google.com/apikey) → `GEMINI_API_KEY` в `.env`, `LLM_PROVIDER=gemini`           |
-| **OpenAI**                           | платно (~$5 хватит на курс)| ключ на [platform.openai.com](https://platform.openai.com/api-keys)                                                                  |
-| **Anthropic**                        | платно                     | ключ на [console.anthropic.com](https://console.anthropic.com); установите `ANTHROPIC_MODEL=claude-haiku-4-5` для дешёвых итераций    |
-
-### 3. Python
-
-```bash
-# uv (https://docs.astral.sh/uv/) manages the env + the editable llm_core install.
-uv sync
-uv run python scripts/smoke_test.py        # verifies your provider works
-```
-
-Некоторые модули требуют extras: `uv sync --extra vectors` (04, 05), `agents` (06), `production` (07, 22), `ml` (08), `vision` (09, только локально), `imagegen` (10, только локально), `ingest` (11), `mcp` (17), `browser` (18), `finetune` (13, только локально), `audio` (19, только локально), `telegram` (news-agent).
-
-Extras `vision`, `imagegen`, `finetune` и `audio` необязательны — эти модули по умолчанию используют облачные API.
-
-### 4. TypeScript
+Нужны Node.js 20+ и pnpm. После клонирования, создания `.env` и загрузки модели:
 
 ```bash
 pnpm install
 pnpm build:core
-pnpm --filter ./modules/00-setup/ts dev      # или: cd modules/00-setup/ts && pnpm dev
+pnpm tsx modules/00-setup/ts/hello.ts
 ```
 
----
+</details>
 
-## Как проходить курс
+<details>
+<summary><strong>Другой провайдер вместо Ollama</strong></summary>
 
-1. `cd modules/00-setup` и прочитайте `README.md`. Каждый модуль README — это урок: сначала концепции, затем пронумерованные задачи с критериями приемки.
-2. Выполните задачу 🟢 (приложение), чтобы получить рабочий результат, а затем вернитесь к 🟡/🔴.
-3. Запустите одно и то же упражнение с двумя разными провайдерами и обратите внимание на изменения.
-4. Не пропускайте модуль 01, даже если он кажется наименее «полезным» — это базовая интуиция, необходимая для всего дальнейшего.
+Курс работает с Ollama, LM Studio, NVIDIA NIM, Google Gemini, OpenAI и Anthropic. Укажите `LLM_PROVIDER` и ключ в `.env`; код упражнений менять не нужно. Где взять ключи и какие тарифы бесплатны, написано в [модуле 00](modules/00-setup/README.md).
 
-Рекомендуемый темп: ~1 module/week при неполной занятости. Модули 04→05→06 — это суть курса; выделите на них дополнительное время.
+У Anthropic нет API для эмбеддингов, поэтому для модулей 04 и 05 выберите другого провайдера. Для Ollama загрузите ещё одну модель: `ollama pull nomic-embed-text`.
 
----
+</details>
 
-## Соглашения
+Дальше откройте [урок модуля 00](modules/00-setup/README.md): там сравнение провайдеров и потоковый вывод.
 
-- Упражнения, требующие модель, используют `getProvider()` / `get_provider()` из `llm-core`. Никогда не хардкодите провайдера в коде упражнения.
-- В каждой папке с задачей есть свой короткий `README` / docstring с объяснением _что_ и _почему_ — считайте написание этих заметок частью упражнения.
-- 🔴 Задачи «from scratch» (с нуля) запрещают использование очевидных библиотек (никакого `tiktoken` для задачи с токенизатором, никакого `chromadb` для задачи с векторным индексом) — в этом и есть суть.
+## Маршрут: от LLM к агентам
 
----
+| Этап                  | Модули                                                                                                                                                         | Что вы соберёте                                                               |
+| :-------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------- |
+| **1. Интеграция LLM** | [00](modules/00-setup/README.md) → [01](modules/01-fundamentals/README.md) → [02](modules/02-llm-integration/README.md) → [03](modules/03-prompting/README.md) | Чат с потоковым выводом, структурированными ответами и вызовом инструментов.  |
+| **2. Поиск и RAG**    | [04](modules/04-embeddings-vectors/README.md) → [05](modules/05-rag/README.md)                                                                                 | Векторный индекс с нуля, затем ответы по документам со ссылками на источники. |
+| **3. Агенты**         | [06](modules/06-agents/README.md) → [07](modules/07-advanced-production/README.md)                                                                             | Цикл ReAct с нуля, агент на LangGraph, затем оценка, трассировка и API.       |
 
-## Лицензия
+После этого выбирайте темы из модулей 08–22 и завершите курс [своим проектом](modules/23-capstone/README.md). Ориентир по темпу — один модуль в неделю; на 04–06 заложите больше времени.
 
-[MIT](LICENSE) — используйте, форкайте, учитесь. Вклад приветствуется.
+## Модули
+
+В каждом модуле есть урок в `README.md` и упражнения в папках `py/` и `ts/`. Большинство файлов — заготовки: ключевую часть вы пишете сами, а готовность проверяете по списку в конце урока.
+
+**Глубина заданий**
+
+- 🟢 **Приложение** — собрать рабочее решение на готовых библиотеках.
+- 🟡 **Баланс** — собрать приложение и написать одну ключевую часть вручную.
+- 🔴 **С нуля** — реализовать сам механизм без библиотеки, которая делает это за вас.
+
+Если в модуле есть 🟢, начните с него. Задания 🔴 можно отложить и вернуться к ним позже.
+
+### Основа: 00–07
+
+| №   | Модуль                                                          | Что внутри                                              | Глубина  |
+| :-- | :-------------------------------------------------------------- | :------------------------------------------------------ | :------- |
+| 00  | [Настройка и провайдеры](modules/00-setup/README.md)            | Первый запрос, шесть провайдеров, стриминг              | 🟢       |
+| 01  | [Основы LLM](modules/01-fundamentals/README.md)                 | Токенизатор BPE, эмбеддинги, attention, сэмплирование   | 🟡 🔴    |
+| 02  | [Интеграция LLM](modules/02-llm-integration/README.md)          | Чат, структурированный вывод, инструменты, стоимость    | 🟢 🟡    |
+| 03  | [Промптинг и паттерны](modules/03-prompting/README.md)          | Few-shot, chain-of-thought, оценка промптов             | 🟢 🟡    |
+| 04  | [Эмбеддинги и векторы](modules/04-embeddings-vectors/README.md) | Свой векторный индекс, Chroma и Qdrant, гибридный поиск | 🟢 🟡 🔴 |
+| 05  | [RAG](modules/05-rag/README.md)                                 | Поиск, переранжирование, цитаты, оценка ответов         | 🟢 🟡    |
+| 06  | [Агенты](modules/06-agents/README.md)                           | ReAct, инструменты, память, LangGraph, мультиагентность | 🟢 🟡 🔴 |
+| 07  | [Продакшен](modules/07-advanced-production/README.md)           | Оценка, трассировка, кеширование, API                   | 🟢 🟡    |
+
+<details>
+<summary><strong>Специализация: 08–23</strong></summary>
+
+| №   | Модуль                                                                  | Что внутри                                          | Глубина  |
+| :-- | :---------------------------------------------------------------------- | :-------------------------------------------------- | :------- |
+| 08  | [Классификация](modules/08-classification/README.md)                    | LLM, эмбеддинги с ML и softmax с нуля               | 🟢 🟡 🔴 |
+| 09  | [Компьютерное зрение](modules/09-computer-vision/README.md)             | CLIP, мультимодальные LLM, свёртка                  | 🟢 🟡 🔴 |
+| 10  | [Генерация изображений](modules/10-image-generation/README.md)          | Text-to-image, inpainting, диффузия                 | 🟢 🟡 🔴 |
+| 11  | [Загрузка документов](modules/11-document-ingestion/README.md)          | PDF и HTML, очистка, чанки, инкрементальный индекс  | 🟢 🟡    |
+| 12  | [Text-to-SQL](modules/12-text-to-sql/README.md)                         | Запросы к базе на естественном языке и их проверка  | 🟢 🟡    |
+| 13  | [Fine-tuning](modules/13-fine-tuning/README.md)                         | SFT, LoRA, подготовка данных, дистилляция           | 🟢 🟡 🔴 |
+| 14  | [Локальный инференс](modules/14-local-inference-optimization/README.md) | Квантизация, батчинг, KV-кеш, маршрутизация         | 🟢 🟡 🔴 |
+| 15  | [Рассуждения модели](modules/15-reasoning-test-time-compute/README.md)  | Reasoning-модели, self-refine, цена и задержка      | 🟢 🟡    |
+| 16  | [Контекстная инженерия](modules/16-context-engineering/README.md)       | Бюджет токенов, кеш промптов, сжатие истории        | 🟢 🟡    |
+| 17  | [MCP и API агентов](modules/17-mcp/README.md)                           | Свой MCP-сервер, подключение к агенту, безопасность | 🟢 🟡    |
+| 18  | [Computer use](modules/18-computer-use/README.md)                       | Браузерные агенты по скриншотам и DOM               | 🟢 🟡    |
+| 19  | [Аудио и речь](modules/19-audio-speech/README.md)                       | Распознавание, синтез, голосовой репетитор          | 🟢 🟡    |
+| 20  | [Безопасность ИИ](modules/20-ai-security/README.md)                     | Prompt injection, права доступа, red teaming        | 🟢 🟡 🔴 |
+| 21  | [LLMOps и оценка](modules/21-llmops-eval/README.md)                     | Наборы для оценки, эксперименты, проверка в CI      | 🟢 🟡    |
+| 22  | [UX AI-продуктов](modules/22-ai-product-ux/README.md)                   | Стриминг в UI, источники, обратная связь            | 🟢 🟡    |
+| 23  | [Финальный проект](modules/23-capstone/README.md)                       | Своё приложение по критериям оценки                 | —        |
+
+Модули 09, 10, 13 и 19 по умолчанию используют облачные API. Локальный вариант необязателен и загружает большие веса моделей.
+
+</details>
+
+<details>
+<summary><strong>Дополнительные модули: теория, RAG, агенты, выравнивание</strong></summary>
+
+| №   | Модуль                                                              | Что внутри                                              | Глубина  |
+| :-- | :------------------------------------------------------------------ | :------------------------------------------------------ | :------- |
+| 01b | [Классический ML](modules/01b-ml-foundations/README.md)             | Регрессия, кросс-валидация, ROC/AUC, k-means            | 🟢 🟡 🔴 |
+| 01c | [Глубокое обучение](modules/01c-deep-learning/README.md)            | Autograd, оптимизаторы, регуляризация, RNN              | 🟡 🔴    |
+| 01d | [Архитектура Transformer](modules/01d-transformer/README.md)        | Multi-head attention, блок декодера, KV-кеш             | 🟡 🔴    |
+| 01e | [Деревья и ансамбли](modules/01e-trees-ensembles/README.md)         | CART, случайный лес, градиентный бустинг                | 🟢 🟡 🔴 |
+| 01f | [Вероятность и статистика](modules/01f-stats-foundations/README.md) | Байес, MLE, A/B-тесты, PCA                              | 🟢 🟡 🔴 |
+| 05b | [Продвинутый RAG](modules/05b-advanced-rag/README.md)               | Contextual Retrieval, CRAG, Self-RAG, GraphRAG          | 🟡 🔴    |
+| 06b | [LangGraph](modules/06b-langgraph/README.md)                        | Состояние, прерывания, подграфы, time travel            | 🟢 🟡 🔴 |
+| 06c | [Агентские фреймворки](modules/06c-agent-frameworks/README.md)      | LangChain, CrewAI, AutoGen, LlamaIndex, Semantic Kernel | 🟢 🟡    |
+| 06d | [Память агента](modules/06d-agent-memory/README.md)                 | Эпизоды, факты, сущности, срок хранения                 | 🟢 🟡 🔴 |
+| 13b | [Пост-обучение и выравнивание](modules/13b-alignment/README.md)     | Модель вознаграждения, RLHF, DPO                        | 🟢 🟡 🔴 |
+
+</details>
+
+Некоторым модулям нужны дополнительные Python-пакеты, например `uv sync --extra vectors` для 04 и 05 или `uv sync --extra agents` для 06. Все наборы с номерами модулей перечислены в [`pyproject.toml`](pyproject.toml).
+
+## Проекты и помощь в учёбе
+
+- [**news-agent**](projects/news-agent/README.md) — Telegram-агент, который собирает новости по теме и публикует дайджест. Хороший проект после модуля 06.
+- [**tutor**](projects/tutor/README.md) — консольный репетитор: отвечает на вопросы по урокам и проводит экзамен. Работает и на Ollama.
+- [**`/tutor` и `/exam`**](docs/TUTOR_AND_EXAM.md) — то же самое в виде команд Claude Code.
+
+## Как помочь переводу
+
+Нашли опечатку, неточный термин или сломанную разметку? [Создайте issue](https://github.com/Anda4ka/llm-rag-agenty/issues) или пришлите pull request.
+
+- Укажите файл и фразу; для спорного термина добавьте ссылку на то же место в оригинале.
+- Не переводите имена функций, команды, пути и переменные окружения.
+- Сверяйте термины с [глоссарием](docs/GLOSSARY.md), а перед отправкой запустите `pnpm exec prettier --check <файл>`.
+- Ошибки в самих упражнениях сначала проверьте в [оригинале](https://github.com/starkyru/learn-ai): если они есть и там, сообщите автору курса.
+
+Автор оригинального курса — [starkyru](https://github.com/starkyru). Перевод распространяется по той же [лицензии MIT](LICENSE).
